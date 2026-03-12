@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block full_content %}
+<div class="bg-gray-50 py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-lg mx-auto md:max-w-none md:grid md:grid-cols-2 md:gap-16 items-center">
+
+            <!-- Contact Info -->
+            <div>
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Get in touch</h2>
+                <p class="mt-4 text-lg text-gray-500">
+                    We'd love to hear from you! Whether you have a question about features, pricing, need a demo, or
+                    anything else, our team is ready to answer all your questions.
+                </p>
+
+                <div class="mt-9">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-envelope text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="ml-3 text-base text-gray-500">
+                            <p>teamoptisaas@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decorative Elements -->
+                <div class="mt-12 hidden md:block">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-4 transform -rotate-2">
+                        <p class="text-gray-700 italic">"OptiSaaS helped us identify 25 unused licenses saving us
+                            $15,000 annually. It paid for itself in week one."</p>
+                        <p class="mt-2 text-sm font-bold text-gray-900">- Early Adopter</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="mt-12 sm:mt-16 md:mt-0">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden p-8 border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Send us a message</h3>
+
+                    <form action="{{ url_for('contact') }}" method="POST" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                            <div class="mt-1">
+                                <input type="text" name="name" id="name" autocomplete="name" required
+                                    class="py-3 px-4 block w-full shadow-sm focus:ring-blue-500 focus:border-blue-500 border-gray-300 rounded-md bg-gray-50">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <div class="mt-1">
+                                <input id="email" name="email" type="email" autocomplete="email" required
+                                    class="py-3 px-4 block w-full shadow-sm focus:ring-blue-500 focus:border-blue-500 border-gray-300 rounded-md bg-gray-50">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-700">Message</label>
+                            <div class="mt-1">
+                                <textarea id="message" name="message" rows="4" required
+                                    class="py-3 px-4 block w-full shadow-sm focus:ring-blue-500 focus:border-blue-500 border border-gray-300 rounded-md bg-gray-50"></textarea>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit"
+                                class="w-full inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                                Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

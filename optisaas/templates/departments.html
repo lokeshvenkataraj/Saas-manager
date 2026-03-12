@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800">Department Analytics</h2>
+        <p class="text-gray-500 text-sm mt-1">Analyze software usage and spend across different teams.</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="departments-grid">
+    {% for dep, data in departments.items() %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
+        <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900">{{ dep }}</h3>
+            </div>
+            <span class="bg-gray-100 text-gray-700 py-1 px-3 rounded-full text-xs font-bold">{{ data.tools }}
+                Tools</span>
+        </div>
+
+        <div class="p-6">
+            <div class="mb-6">
+                <p class="text-sm font-medium text-gray-500 mb-1">Total Department Spend</p>
+                <p class="text-3xl font-bold text-gray-900">{{ data.total_cost | currency(session.get('currency', 'USD')) }}<span
+                        class="text-sm font-normal text-gray-500">/mo</span></p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="font-medium text-gray-600">Total Licenses</span>
+                        <span class="font-bold text-gray-900">{{ data.total_licenses }}</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="font-medium text-gray-600">Active Users</span>
+                        <span class="font-bold text-green-600">{{ data.active_users }}</span>
+                    </div>
+                    {% set usage_pct = (data.active_users / data.total_licenses * 100) if data.total_licenses > 0 else 0
+                    %}
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" style="width: {{ usage_pct }}%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="font-medium text-gray-600">Unused Licenses</span>
+                        <span class="font-bold text-red-600">{{ data.total_licenses - data.active_users }}</span>
+                    </div>
+                    {% set unused_pct = ((data.total_licenses - data.active_users) / data.total_licenses * 100) if
+                    data.total_licenses > 0 else 0 %}
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-red-500 h-2 rounded-full" style="width: {{ unused_pct }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-4 border-t border-gray-50">
+            <button class="view-details-btn w-full text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center justify-center" data-department="{{ dep }}">
+                View Department Details <i class="fas fa-arrow-right ml-2 text-xs"></i>
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/departments.js') }}"></script>
+{% endblock %}

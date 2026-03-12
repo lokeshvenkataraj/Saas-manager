@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscription Marketplace{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="display-4 mb-4">Subscription Marketplace</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="fas fa-lightbulb"></i> Discover alternatives and optimize your tool stack
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Grid -->
+    <div class="row">
+        {% if recommendations %}
+            {% for rec in recommendations %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">{{ rec.app }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Current Status -->
+                        <div class="mb-3">
+                            <p class="mb-2"><strong>Current Status</strong></p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="text-muted small">Utilization</p>
+                                    <h6>{{ rec.utilization | round(1) }}%</h6>
+                                </div>
+                                <div class="col-6">
+                                    <p class="text-muted small">Monthly Cost</p>
+                                    <h6>${{ rec.current_cost | round(2) }}</h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alternatives -->
+                        <div class="mb-3">
+                            <p class="mb-2"><strong>Alternative Options</strong></p>
+                            <div class="list-group list-group-sm">
+                                {% for alt in rec.alternatives %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>{{ alt }}</span>
+                                        <span class="badge bg-info">
+                                            {% if rec.cost_benchmark < 1 %}
+                                                Save {{ ((1 - rec.cost_benchmark) * 100) | round(0) }}%
+                                            {% else %}
+                                                {{ ((rec.cost_benchmark - 1) * 100) | round(0) }}% more
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Potential Savings -->
+                        {% if rec.potential_savings > 0 %}
+                        <div class="alert alert-success mb-0">
+                            <strong>Potential Monthly Savings: ${{'%.2f'|format(rec.potential_savings)}}</strong><br>
+                            <small>By switching to an alternative with better cost efficiency</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-light">
+                        <button class="btn btn-sm btn-outline-primary w-100">
+                            <i class="fas fa-external-link-alt"></i> View Alternatives
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No apps with alternatives in the marketplace yet.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Featured Tools Section -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <h3 class="mb-3">🌟 Featured Tools</h3>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Microsoft Teams</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Great alternative to Slack with integrated Office 365</p>
+                    <ul class="small">
+                        <li>Chat & Collaboration</li>
+                        <li>Video Meetings</li>
+                        <li>Integrated with Office 365</li>
+                    </ul>
+                    <div class="mt-2">
+                        <span class="badge bg-success">Cost Effective</span>
+                        <span class="badge bg-info">4.5★</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Adobe XD</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Design alternative with prototyping features</p>
+                    <ul class="small">
+                        <li>UI/UX Design</li>
+                        <li>Prototyping</li>
+                        <li>Cloud Sync</li>
+                    </ul>
+                    <div class="mt-2">
+                        <span class="badge bg-warning">Premium</span>
+                        <span class="badge bg-info">4.3★</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Monday.com</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Project management with advanced automation</p>
+                    <ul class="small">
+                        <li>Project Management</li>
+                        <li>Workflow Automation</li>
+                        <li>Team Collaboration</li>
+                    </ul>
+                    <div class="mt-2">
+                        <span class="badge bg-warning">Mid-range</span>
+                        <span class="badge bg-info">4.4★</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Tool -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Tool Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Your Current Tool</label>
+                            <select class="form-select">
+                                <option>Select a tool...</option>
+                                {% for sub in subscriptions %}
+                                    <option>{{ sub.app_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Compare With</label>
+                            <select class="form-select">
+                                <option>Select alternative...</option>
+                                <option>Microsoft Teams</option>
+                                <option>Adobe XD</option>
+                                <option>Monday.com</option>
+                                <option>Trello</option>
+                                <option>Notion</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-balance-scale"></i> Compare
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

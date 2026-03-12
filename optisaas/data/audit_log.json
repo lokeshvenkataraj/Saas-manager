@@ -1,0 +1,128 @@
+[
+    {
+        "timestamp": "2026-03-11T20:59:35.565786",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-11T21:06:05.715412",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "CSV Import",
+        "details": "Imported 15 subscriptions"
+    },
+    {
+        "timestamp": "2026-03-11T21:07:28.936246",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "2FA Status Changed",
+        "details": "2FA enabled"
+    },
+    {
+        "timestamp": "2026-03-12T08:58:36.784665",
+        "user_email": "manoj18102006m@gmail.com",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-12T08:58:58.663372",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "2FA Code Send Failed",
+        "details": "Error: (535, b'5.7.8 Username and Password not accepted. For more information, go to\\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2aeae222e3asm48435835ad.15 - gsmtp')"
+    },
+    {
+        "timestamp": "2026-03-12T08:59:00.999935",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "2FA Code Send Failed",
+        "details": "Error: (535, b'5.7.8 Username and Password not accepted. For more information, go to\\n5.7.8  https://support.google.com/mail/?p=BadCredentials 41be03b00d2f7-c73cdf92d8esm3918043a12.16 - gsmtp')"
+    },
+    {
+        "timestamp": "2026-03-12T09:05:56.536194",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-12T09:07:07.989656",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-12T09:16:22.547405",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Currency Changed",
+        "details": "Changed to INR"
+    },
+    {
+        "timestamp": "2026-03-12T09:26:05.414293",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "CSV Import",
+        "details": "Imported 30 subscriptions"
+    },
+    {
+        "timestamp": "2026-03-12T09:40:19.227966",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Bulk Delete Subscriptions",
+        "details": "Deleted 22 subscription(s): ['Zoom', 'Notion', 'GitHub', 'Google Workspace', 'Microsoft 365', 'Jira', 'Asana', 'Dropbox', 'Figma', 'HubSpot', 'Trello', 'Adobe Creative Cloud', 'AWS', 'Salesforce', 'Zendesk', 'Monday.com', 'ClickUp', 'Shopify', 'Stripe', 'PayPal', 'Intercom', 'Miro']"
+    },
+    {
+        "timestamp": "2026-03-12T09:40:35.453900",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "CSV Import",
+        "details": "Imported 30 subscriptions"
+    },
+    {
+        "timestamp": "2026-03-12T09:41:39.330487",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Bulk Delete Subscriptions",
+        "details": "Deleted 30 subscription(s): ['Slack', 'Zoom', 'Notion', 'GitHub', 'Canva', 'Google Workspace', 'Microsoft 365', 'Jira', 'Asana', 'Dropbox', 'Figma', 'HubSpot', 'Trello', 'Adobe Creative Cloud', 'AWS', 'Salesforce', 'Zendesk', 'Monday.com', 'ClickUp', 'Shopify', 'Stripe', 'PayPal', 'Intercom', 'Miro', 'Airtable', 'Datadog', 'Snowflake', 'Tableau', 'Mailchimp', 'Twilio']"
+    },
+    {
+        "timestamp": "2026-03-12T09:44:33.498882",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "CSV Import",
+        "details": "Imported 30 subscriptions"
+    },
+    {
+        "timestamp": "2026-03-12T09:45:00.793136",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Currency Changed",
+        "details": "Changed to USD"
+    },
+    {
+        "timestamp": "2026-03-12T09:45:14.850725",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Currency Changed",
+        "details": "Changed to INR"
+    },
+    {
+        "timestamp": "2026-03-12T09:47:43.972123",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Bulk Delete Subscriptions",
+        "details": "Deleted 30 subscription(s): ['Slack', 'Zoom', 'Notion', 'GitHub', 'Canva', 'Google Workspace', 'Microsoft 365', 'Jira', 'Asana', 'Dropbox', 'Figma', 'HubSpot', 'Trello', 'Adobe Creative Cloud', 'AWS', 'Salesforce', 'Zendesk', 'Monday.com', 'ClickUp', 'Shopify', 'Stripe', 'PayPal', 'Intercom', 'Miro', 'Airtable', 'Datadog', 'Snowflake', 'Tableau', 'Mailchimp', 'Twilio']"
+    },
+    {
+        "timestamp": "2026-03-12T09:47:56.247455",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "CSV Import",
+        "details": "Imported 30 subscriptions"
+    },
+    {
+        "timestamp": "2026-03-12T09:48:09.027295",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "Bulk Delete Subscriptions",
+        "details": "Deleted 30 subscription(s): ['Slack', 'Zoom', 'Notion', 'GitHub', 'Canva', 'Google Workspace', 'Microsoft 365', 'Jira', 'Asana', 'Dropbox', 'Figma', 'HubSpot', 'Trello', 'Adobe Creative Cloud', 'AWS', 'Salesforce', 'Zendesk', 'Monday.com', 'ClickUp', 'Shopify', 'Stripe', 'PayPal', 'Intercom', 'Miro', 'Airtable', 'Datadog', 'Snowflake', 'Tableau', 'Mailchimp', 'Twilio']"
+    },
+    {
+        "timestamp": "2026-03-12T09:57:52.236638",
+        "user_email": "llokeshvv@gmail.com",
+        "action": "CSV Import",
+        "details": "Imported 30 subscriptions"
+    },
+    {
+        "timestamp": "2026-03-12T13:37:44.133843",
+        "user_email": "admin@optisaas.com",
+        "action": "Login",
+        "details": "User logged in"
+    }
+]

@@ -1,0 +1,163 @@
+<!-- htmlhint inline-style-disabled: false -->
+{% extends 'base.html' %}
+
+{% block title %}Budget Management{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-4">Budget Management</h1>
+            <p class="text-muted">Set and monitor spending budgets</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#createBudgetModal">
+                <i class="fas fa-plus"></i> Create Budget
+            </button>
+        </div>
+    </div>
+
+    <!-- Budget Alerts -->
+    {% if alerts %}
+    <div class="alert-section mb-5">
+        <h3 class="mb-3">⚠️ Budget Alerts</h3>
+        {% for alert in alerts %}
+        <div class="alert alert-{{ 'danger' if alert.severity == 'critical' else 'warning' }} alert-dismissible fade show" role="alert">
+            <strong>{{ alert.message }}</strong><br>
+            <small>{{ alert.percentage | round(1) }}% of budget used</small>
+            <div class="progress mt-2" style="height: 20px;">
+                <div class="progress-bar {{ 'bg-danger' if alert.percentage > 100 else 'bg-warning' }}" 
+                     role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"
+                     style="--width: {{ (alert.percentage if alert.percentage < 100 else 100) }};">
+                    {{ alert.percentage | round(1) }}%
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Active Budgets -->
+    <div class="budgets-grid">
+        <h3 class="mb-3">Your Budgets</h3>
+        {% if budgets %}
+            {% for budget in budgets %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title">
+                                {% if budget.type == 'global' %}
+                                    <i class="fas fa-globe"></i> Global Budget
+                                {% else %}
+                                    <i class="fas fa-sitemap"></i> {{ budget.department }} Department
+                                {% endif %}
+                            </h5>
+                            <p class="card-text text-muted">Alert threshold: {{ budget.alert_threshold }}%</p>
+                        </div>
+                        <form method="POST" style="display: inline;">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="budget_id" value="{{ budget.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this budget?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Monthly Limit:</strong> ${{ budget.limit | round(2) }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Created:</strong> {{ budget.created_at | strftime('%b %d, %Y') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No budgets created yet. Create your first budget to get started!
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Create Budget Modal -->
+<div class="modal fade" id="createBudgetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Budget</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="create">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Budget Type</label>
+                        <select class="form-select" name="type" id="budgetType" required>
+                            <option value="">Select type...</option>
+                            <option value="global">Global Budget</option>
+                            <option value="department">Department Budget</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="departmentField" style="display: none;">
+                        <label class="form-label">Department</label>
+                        <input type="text" class="form-control" name="department" placeholder="e.g., Engineering, Marketing">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Monthly Limit ($)</label>
+                        <input type="number" class="form-control" name="limit" step="0.01" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Alert Threshold (%)</label>
+                        <input type="number" class="form-control" name="alert_threshold" min="0" max="100" value="80">
+                        <small class="text-muted">Get alerted when spending reaches this percentage of budget</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('budgetType').addEventListener('change', function() {
+    const departmentField = document.getElementById('departmentField');
+    departmentField.style.display = this.value === 'department' ? 'block' : 'none';
+});
+</script>
+
+<style>
+.alert-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.budgets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}

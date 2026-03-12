@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800">{% if edit_data %}Edit Subscription{% else %}Add New Subscription{% endif %}</h2>
+        <p class="text-gray-500 text-sm mt-1">{% if edit_data %}Update the details of the SaaS application.{% else %}Enter the details of the new SaaS application to track.{% endif %}</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <form action="{{ url_for('subscriptions') }}" method="POST" class="p-8">
+            {% if edit_data %}
+            <input type="hidden" name="old_app_name" value="{{ edit_app }}">
+            {% endif %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+                <div>
+                    <label for="app_name" class="block text-sm font-medium text-gray-700 mb-2">Application Name</label>
+                    <input type="text" name="app_name" id="app_name" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                        placeholder="e.g. Slack, Zoom" value="{{ edit_data.app_name if edit_data else '' }}">
+                </div>
+
+                <div>
+                    <label for="plan_name" class="block text-sm font-medium text-gray-700 mb-2">Plan Name</label>
+                    <input type="text" name="plan_name" id="plan_name" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                        placeholder="e.g. Enterprise, Pro" value="{{ edit_data.plan_name if edit_data else '' }}">
+                </div>
+
+                <div>
+                    <label for="price" class="block text-sm font-medium text-gray-700 mb-2">Price per License</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">$</span>
+                        </div>
+                        <input type="number" step="0.01" name="price" id="price" required
+                            class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            placeholder="0.00" value="{{ edit_data.price if edit_data else '' }}">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="billing_cycle" class="block text-sm font-medium text-gray-700 mb-2">Billing
+                        Cycle</label>
+                    <select name="billing_cycle" id="billing_cycle" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white">
+                        <option value="Monthly" {% if edit_data and edit_data.billing_cycle == 'Monthly' %}selected{% endif %}>Monthly</option>
+                        <option value="Yearly" {% if edit_data and edit_data.billing_cycle == 'Yearly' %}selected{% endif %}>Yearly</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="total_licenses" class="block text-sm font-medium text-gray-700 mb-2">Total
+                        Licenses</label>
+                    <input type="number" name="total_licenses" id="total_licenses" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                        placeholder="100" value="{{ edit_data.total_licenses if edit_data else '' }}">
+                </div>
+
+                <div>
+                    <label for="active_users" class="block text-sm font-medium text-gray-700 mb-2">Active Users</label>
+                    <input type="number" name="active_users" id="active_users" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                        placeholder="85" value="{{ edit_data.active_users if edit_data else '' }}">
+                </div>
+
+                <div>
+                    <label for="department" class="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                    <select name="department" id="department" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white">
+                        <option value="Data & Analytics" {% if edit_data and edit_data.department == 'Data & Analytics' %}selected{% endif %}>Data & Analytics</option>
+                        <option value="Design" {% if edit_data and edit_data.department == 'Design' %}selected{% endif %}>Design</option>
+                        <option value="Engineering" {% if edit_data and edit_data.department == 'Engineering' %}selected{% endif %}>Engineering</option>
+                        <option value="Executive" {% if edit_data and edit_data.department == 'Executive' %}selected{% endif %}>Executive</option>
+                        <option value="Finance" {% if edit_data and edit_data.department == 'Finance' %}selected{% endif %}>Finance</option>
+                        <option value="HR" {% if edit_data and edit_data.department == 'HR' %}selected{% endif %}>HR</option>
+                        <option value="IT" {% if edit_data and edit_data.department == 'IT' %}selected{% endif %}>IT</option>
+                        <option value="Legal" {% if edit_data and edit_data.department == 'Legal' %}selected{% endif %}>Legal</option>
+                        <option value="Marketing" {% if edit_data and edit_data.department == 'Marketing' %}selected{% endif %}>Marketing</option>
+                        <option value="Operations" {% if edit_data and edit_data.department == 'Operations' %}selected{% endif %}>Operations</option>
+                        <option value="Product" {% if edit_data and edit_data.department == 'Product' %}selected{% endif %}>Product</option>
+                        <option value="Sales" {% if edit_data and edit_data.department == 'Sales' %}selected{% endif %}>Sales</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+                    <input type="date" name="start_date" id="start_date" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-gray-700" value="{{ edit_data.start_date if edit_data else '' }}">
+                </div>
+
+            </div>
+
+            <div class="pt-4 border-t border-gray-100 flex justify-end">
+                <a href="{{ url_for('inventory') }}"
+                    class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition mr-4">Cancel</a>
+                <button type="submit"
+                    class="px-6 py-2 bg-blue-600 rounded-lg text-white font-medium hover:bg-blue-700 shadow-sm transition transform hover:-translate-y-0.5">{% if edit_data %}Update Subscription{% else %}Add Subscription{% endif %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

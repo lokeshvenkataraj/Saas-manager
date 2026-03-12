@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Customize Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="display-4 mb-4">Dashboard Customization</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <p class="text-muted">Customize your dashboard layout and widgets</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-success" onclick="saveCustomization()">
+                <i class="fas fa-save"></i> Save Layout
+            </button>
+        </div>
+    </div>
+
+    <!-- Theme Selection -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h5 class="mb-3">Theme</h5>
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="theme" id="lightTheme" value="light" {% if current_theme == 'light' %}checked{% endif %}>
+                <label class="btn btn-outline-secondary" for="lightTheme">
+                    <i class="fas fa-sun"></i> Light
+                </label>
+                
+                <input type="radio" class="btn-check" name="theme" id="darkTheme" value="dark" {% if current_theme == 'dark' %}checked{% endif %}>
+                <label class="btn btn-outline-secondary" for="darkTheme">
+                    <i class="fas fa-moon"></i> Dark
+                </label>
+                
+                <input type="radio" class="btn-check" name="theme" id="autoTheme" value="auto" {% if current_theme == 'auto' %}checked{% endif %}>
+                <label class="btn btn-outline-secondary" for="autoTheme">
+                    <i class="fas fa-circle-half-stroke"></i> Auto
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Widget Configuration -->
+    <h5 class="mb-3">Dashboard Widgets</h5>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Available Widgets</h6>
+                </div>
+                <div class="list-group list-group-flush" id="availableWidgets">
+                    {% for widget in widgets %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center" 
+                         draggable="true" onclick="toggleWidget(this)" 
+                         data-widget-id="{{ widget.id }}">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" 
+                                   id="widget{{ loop.index }}" 
+                                   {% if widget.enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="widget{{ loop.index }}">
+                                {{ widget.name }}
+                            </label>
+                        </div>
+                        <i class="fas fa-grip-vertical text-muted"></i>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Dashboard Preview</h6>
+                </div>
+                <div class="card-body">
+                    <div id="dashboardPreview" class="dashboard-preview">
+                        {% for widget in widgets %}
+                        {% if widget.enabled %}
+                        <div class="widget-placeholder mb-3 p-3 border rounded" data-widget-id="{{ widget.id }}">
+                            <h6 class="mb-0">
+                                {% if 'Spend' in widget.name %}
+                                    <i class="fas fa-dollar-sign"></i>
+                                {% elif 'Alert' in widget.name %}
+                                    <i class="fas fa-exclamation-circle"></i>
+                                {% elif 'Department' in widget.name %}
+                                    <i class="fas fa-sitemap"></i>
+                                {% elif 'Recommendation' in widget.name %}
+                                    <i class="fas fa-lightbulb"></i>
+                                {% elif 'Renewal' in widget.name %}
+                                    <i class="fas fa-calendar"></i>
+                                {% else %}
+                                    <i class="fas fa-cube"></i>
+                                {% endif %}
+                                {{ widget.name }}
+                            </h6>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">Drag widgets to reorder (coming soon)</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Widget Details -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h5 class="mb-3">Widget Descriptions</h5>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-dollar-sign text-success"></i> Spend Summary</h6>
+                    <p class="card-text small">Total monthly and annual spend overview</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-exclamation-circle text-danger"></i> Budget Alerts</h6>
+                    <p class="card-text small">Real-time warnings for budget overages</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-sitemap text-info"></i> Department Breakdown</h6>
+                    <p class="card-text small">Costs and usage by department</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-lightbulb text-warning"></i> Recommendations</h6>
+                    <p class="card-text small">AI-powered cost optimization suggestions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-calendar text-primary"></i> Upcoming Renewals</h6>
+                    <p class="card-text small">Contract renewal dates and upcoming expirations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-chart-line text-secondary"></i> Usage Trends</h6>
+                    <p class="card-text small">Historical spending and usage patterns</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form to save customization -->
+<form id="customizationForm" method="POST" style="display: none;">
+    <input type="hidden" name="action" value="save_layout">
+    <input type="hidden" name="theme" id="themeInput">
+    <input type="hidden" name="widgets" id="widgetsInput">
+</form>
+
+<script>
+function toggleWidget(element) {
+    const checkbox = element.querySelector('input[type="checkbox"]');
+    checkbox.checked = !checkbox.checked;
+    updatePreview();
+}
+
+function updatePreview() {
+    const checkboxes = document.querySelectorAll('#availableWidgets input[type="checkbox"]');
+    const preview = document.getElementById('dashboardPreview');
+    
+    checkboxes.forEach((checkbox, index) => {
+        const widgetName = checkbox.parentElement.textContent.trim();
+        const placeholder = preview.querySelector(`[data-widget-id]`);
+        
+        if (checkbox.checked && !preview.querySelector(`[data-widget-name="${widgetName}"]`)) {
+            const widget = document.createElement('div');
+            widget.className = 'widget-placeholder mb-3 p-3 border rounded';
+            widget.setAttribute('data-widget-name', widgetName);
+            widget.innerHTML = `<h6 class="mb-0"><i class="fas fa-cube"></i> ${widgetName}</h6>`;
+            preview.appendChild(widget);
+        } else if (!checkbox.checked) {
+            const widgets = preview.querySelectorAll('[data-widget-name]');
+            widgets.forEach(w => {
+                if (w.textContent.includes(widgetName)) {
+                    w.remove();
+                }
+            });
+        }
+    });
+}
+
+function saveCustomization() {
+    const theme = document.querySelector('input[name="theme"]:checked').value;
+    const widgets = Array.from(document.querySelectorAll('#availableWidgets input[type="checkbox"]')).map((checkbox, index) => ({
+        id: checkbox.id,
+        enabled: checkbox.checked,
+        position: index,
+        name: checkbox.parentElement.textContent.trim()
+    }));
+    
+    document.getElementById('themeInput').value = theme;
+    document.getElementById('widgetsInput').value = JSON.stringify(widgets);
+    document.getElementById('customizationForm').submit();
+}
+</script>
+
+<style>
+.dashboard-preview {
+    min-height: 400px;
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.widget-placeholder {
+    background: white;
+    cursor: move;
+    transition: transform 0.2s;
+}
+
+.widget-placeholder:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

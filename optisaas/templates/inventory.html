@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800">SaaS Inventory</h2>
+        <p class="text-gray-500 text-sm mt-1">Manage and track all your software subscriptions.</p>
+    </div>
+    <div class="flex space-x-3">
+        <a href="{{ url_for('subscriptions_report') }}"
+            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center" title="Generate professional report">
+            <i class="fas fa-file-pdf mr-2"></i> Generate Report
+        </a>
+        <button id="print-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center" title="Print subscriptions">
+            <i class="fas fa-print mr-2"></i> Print
+        </button>
+        <button id="bulk-delete-btn" class="hidden bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center">
+            <i class="fas fa-trash mr-2"></i> Delete Selected (<span id="selected-count">0</span>)
+        </button>
+        <a href="{{ url_for('subscriptions') }}"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center">
+            <i class="fas fa-plus mr-2"></i> Add Subscription
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+        <div class="relative w-64">
+            <input type="text" id="search-input" placeholder="Search applications..."
+                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-search text-gray-400"></i>
+            </div>
+        </div>
+        <div>
+            <select id="department-filter"
+                class="border border-gray-300 rounded-lg text-sm py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">All Departments</option>
+                <option value="Data & Analytics">Data & Analytics</option>
+                <option value="Design">Design</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Executive">Executive</option>
+                <option value="Finance">Finance</option>
+                <option value="HR">HR</option>
+                <option value="IT">IT</option>
+                <option value="Legal">Legal</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Operations">Operations</option>
+                <option value="Product">Product</option>
+                <option value="Sales">Sales</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-white border-b border-gray-200">
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider w-8">
+                        <input type="checkbox" id="select-all-checkbox" class="rounded border-gray-300 text-blue-600 cursor-pointer">
+                    </th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">App Name</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">Plan</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">Department</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">Billing</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">Price</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">Licenses (Total /
+                        Active)</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider">Unused</th>
+                    <th class="py-4 px-6 font-semibold text-sm text-gray-600 uppercase tracking-wider text-right">
+                        Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100" id="inventory-table-body">
+                {% for sub in subscriptions %}
+                <tr class="hover:bg-gray-50 transition" data-index="{{ loop.index0 }}" data-app="{{ sub.app_name }}" data-department="{{ sub.department }}">
+                    <td class="py-4 px-6 w-8">
+                        <input type="checkbox" class="row-checkbox rounded border-gray-300 text-blue-600 cursor-pointer" data-app-name="{{ sub.app_name }}">
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="flex items-center">
+                            <div
+                                class="h-8 w-8 rounded-md bg-blue-100 flex items-center justify-center text-blue-600 font-bold mr-3">
+                                {{ sub.app_name[0] }}
+                            </div>
+                            <span class="font-medium text-gray-900">{{ sub.app_name }}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 gap-2 text-sm text-gray-600">
+                        <span class="bg-gray-100 text-gray-700 py-1 px-3 rounded-full text-xs font-medium">{{
+                            sub.plan_name }}</span>
+                    </td>
+                    <td class="py-4 px-6 text-sm text-gray-600">{{ sub.department }}</td>
+                    <td class="py-4 px-6 text-sm text-gray-600">{{ sub.billing_cycle }}</td>
+                    <td class="py-4 px-6 text-sm font-medium text-gray-900">{{ sub.price | currency(session.get('currency', 'USD')) }}</td>
+                    <td class="py-4 px-6">
+                        <div class="flex items-center text-sm">
+                            <span class="text-blue-600 font-medium">{{ sub.total_licenses }}</span>
+                            <span class="mx-1 text-gray-400">/</span>
+                            <span class="text-green-600 font-medium">{{ sub.active_users }}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6">
+                        {% if sub.unused_licenses > 0 %}
+                        <span class="bg-red-100 text-red-700 py-1 px-3 rounded-full text-xs font-bold">{{
+                            sub.unused_licenses }}</span>
+                        {% else %}
+                        <span class="text-gray-400 text-sm">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                        <button class="edit-btn text-gray-400 hover:text-blue-600 transition mx-1" data-index="{{ loop.index0 }}" title="Edit" data-app-name="{{ sub.app_name }}"><i
+                                class="fas fa-edit"></i></button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+@media print {
+    body {
+        background: white;
+    }
+    .mb-8 {
+        display: none;
+    }
+    .p-6.border-b {
+        display: none;
+    }
+    .bg-white.rounded-xl {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #f5f5f5;
+        font-weight: bold;
+    }
+    .w-8 {
+        display: none;
+    }
+    button, .edit-btn {
+        display: none !important;
+    }
+    h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>
+{% endblock %}

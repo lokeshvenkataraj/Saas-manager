@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiSaaS - SaaS Cost Optimization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-right: 4px solid #3b82f6;
+        }
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Progress bar width using CSS variables */
+        .progress-bar {
+            width: calc(var(--width, 100) * 1%);
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="flex h-screen bg-gray-100 font-sans text-gray-800">
+
+    {% if session.get('logged_in') and request.endpoint not in ['login', 'index', 'about', 'features', 'team', 'contact'] %}
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-xl flex flex-col hidden md:flex">
+        <div class="p-6 border-b flex items-center justify-center">
+            <i class="fas fa-layer-group text-blue-600 text-3xl mr-3"></i>
+            <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Opti<span class="text-blue-600">SaaS</span></h1>
+        </div>
+        <nav class="flex-grow py-6">
+            <a href="{{ url_for('dashboard') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'dashboard' else '' }}">
+                <i class="fas fa-chart-pie w-6"></i>
+                <span class="font-medium">Overview</span>
+            </a>
+            <a href="{{ url_for('inventory') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'inventory' else '' }}">
+                <i class="fas fa-list w-6"></i>
+                <span class="font-medium">Inventory</span>
+            </a>
+            <a href="{{ url_for('subscriptions') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'subscriptions' else '' }}">
+                <i class="fas fa-plus-circle w-6"></i>
+                <span class="font-medium">Add Subscription</span>
+            </a>
+            <a href="{{ url_for('recommendations') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'recommendations' else '' }}">
+                <i class="fas fa-lightbulb w-6"></i>
+                <span class="font-medium">Recommendations</span>
+            </a>
+            <a href="{{ url_for('departments') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'departments' else '' }}">
+                <i class="fas fa-building w-6"></i>
+                <span class="font-medium">Departments</span>
+            </a>
+            <a href="{{ url_for('invoices') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'invoices' else '' }}">
+                <i class="fas fa-file-invoice-dollar w-6"></i>
+                <span class="font-medium">Invoices</span>
+            </a>
+            
+            <hr class="my-3 mx-6">
+            
+            <a href="{{ url_for('import_csv') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'import_csv' else '' }}">
+                <i class="fas fa-upload w-6"></i>
+                <span class="font-medium">Import CSV</span>
+            </a>
+            <a href="{{ url_for('request_subscription') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'request_subscription' else '' }}">
+                <i class="fas fa-check-circle w-6"></i>
+                <span class="font-medium">Request Approval</span>
+            </a>
+            <a href="{{ url_for('support_tickets') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'support_tickets' else '' }}">
+                <i class="fas fa-headset w-6"></i>
+                <span class="font-medium">Support</span>
+            </a>
+            <a href="{{ url_for('api_keys') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'api_keys' else '' }}">
+                <i class="fas fa-key w-6"></i>
+                <span class="font-medium">API Keys</span>
+            </a>
+            <a href="{{ url_for('audit_logs') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'audit_logs' else '' }}">
+                <i class="fas fa-history w-6"></i>
+                <span class="font-medium">Audit Logs</span>
+            </a>
+            <a href="{{ url_for('subscriptions_report') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'subscriptions_report' else '' }}">
+                <i class="fas fa-file-alt w-6"></i>
+                <span class="font-medium">Report</span>
+            </a>
+            
+            <hr class="my-3 mx-6">
+            <div class="px-6 py-2 text-xs uppercase tracking-wider font-semibold text-gray-500">Advanced</div>
+            
+            <a href="{{ url_for('budgets') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'budgets' else '' }}">
+                <i class="fas fa-piggy-bank w-6"></i>
+                <span class="font-medium">Budget Management</span>
+            </a>
+            <a href="{{ url_for('vendor_contracts') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'vendor_contracts' else '' }}">
+                <i class="fas fa-handshake w-6"></i>
+                <span class="font-medium">Vendor Contracts</span>
+            </a>
+            <a href="{{ url_for('cost_allocation') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'cost_allocation' else '' }}">
+                <i class="fas fa-chart-bar w-6"></i>
+                <span class="font-medium">Cost Allocation</span>
+            </a>
+            <a href="{{ url_for('automation_rules') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'automation_rules' else '' }}">
+                <i class="fas fa-cogs w-6"></i>
+                <span class="font-medium">Automation</span>
+            </a>
+            <a href="{{ url_for('view_benchmarks') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'view_benchmarks' else '' }}">
+                <i class="fas fa-chart-line w-6"></i>
+                <span class="font-medium">Benchmarks</span>
+            </a>
+            <a href="{{ url_for('advanced_reports') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'advanced_reports' else '' }}">
+                <i class="fas fa-file-chart-line w-6"></i>
+                <span class="font-medium">Reports</span>
+            </a>
+            <a href="{{ url_for('subscription_marketplace') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'subscription_marketplace' else '' }}">
+                <i class="fas fa-store w-6"></i>
+                <span class="font-medium">Marketplace</span>
+            </a>
+            <a href="{{ url_for('dashboard_customization') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'dashboard_customization' else '' }}">
+                <i class="fas fa-palette w-6"></i>
+                <span class="font-medium">Customize Dashboard</span>
+            </a>
+            
+            {% if session.get('role') == 'admin' %}
+            <hr class="my-3 mx-6">
+            <div class="px-6 py-2 text-xs uppercase tracking-wider font-semibold text-gray-500">Admin</div>
+            <a href="{{ url_for('admin_approvals') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'admin_approvals' else '' }}">
+                <i class="fas fa-check-double w-6"></i>
+                <span class="font-medium">Approvals</span>
+            </a>
+            <a href="{{ url_for('team_management') }}" class="sidebar-item flex items-center py-3 px-6 text-gray-600 transition-colors {{ 'active' if request.endpoint == 'team_management' else '' }}">
+                <i class="fas fa-users w-6"></i>
+                <span class="font-medium">Team Management</span>
+            </a>
+            {% endif %}
+        </nav>
+        <div class="p-4 border-t">
+            <a href="{{ url_for('profile') }}" class="flex items-center text-gray-600 hover:text-blue-500 transition-colors w-full p-2 mb-2">
+                <i class="fas fa-user-circle mr-2"></i> Profile
+            </a>
+            <a href="{{ url_for('logout') }}" class="flex items-center text-gray-600 hover:text-red-500 transition-colors w-full p-2">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm h-16 flex items-center justify-between px-8 z-10">
+            <div class="flex items-center flex-1">
+                <div class="relative w-64 text-gray-500">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" id="global-search" class="w-full pl-10 pr-4 py-2 bg-gray-100 border-none rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Search applications...">
+                </div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <button id="notification-btn" class="relative text-gray-500 hover:text-blue-500 transition duration-150">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 -mt-1 -mr-1 flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                    </span>
+                </button>
+                <div class="relative">
+                    <button id="admin-dropdown-btn" class="flex items-center cursor-pointer hover:opacity-80 transition">
+                        <img class="h-9 w-9 rounded-full object-cover border-2 border-gray-200" src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="User avatar">
+                        <span class="ml-2 font-medium text-gray-700 hidden md:block">Admin</span>
+                        <i class="fas fa-chevron-down ml-2 text-xs text-gray-400"></i>
+                    </button>
+                    <!-- Admin Dropdown Menu -->
+                    <div id="admin-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                        <a href="{{ url_for('profile') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 first:rounded-t-lg transition">
+                            <i class="fas fa-user-circle mr-2"></i> My Profile
+                        </a>
+                        <a href="{{ url_for('settings') }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition">
+                            <i class="fas fa-cog mr-2"></i> Settings
+                        </a>
+                        <hr class="my-1">
+                        <a href="{{ url_for('logout') }}" class="block px-4 py-2 text-red-600 hover:bg-red-50 last:rounded-b-lg transition">
+                            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main View -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 bg-{{ 'red' if category == 'error' else 'green' }}-100 border border-{{ 'red' if category == 'error' else 'green' }}-400 text-{{ 'red' if category == 'error' else 'green' }}-700 px-4 py-3 rounded relative" role="alert">
+                            <span class="block sm:inline">{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+        <!-- Full Page Content (No Sidebar) -->
+        <div class="w-full flex flex-col h-screen overflow-y-auto">
+            {% if request.endpoint not in ['login'] %}
+            <!-- Public Navbar -->
+            <nav class="bg-white shadow">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between h-16">
+                        <div class="flex">
+                            <div class="flex-shrink-0 flex items-center">
+                                <i class="fas fa-layer-group text-blue-600 text-2xl mr-2"></i>
+                                <span class="font-bold text-xl tracking-tight text-gray-900">Opti<span class="text-blue-600">SaaS</span></span>
+                            </div>
+                            <div class="hidden sm:-my-px sm:ml-6 sm:flex sm:space-x-8">
+                                <a href="{{ url_for('index') }}" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Home</a>
+                                <a href="{{ url_for('features') }}" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Features</a>
+                                <a href="{{ url_for('about') }}" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">About</a>
+                                <a href="{{ url_for('team') }}" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Team</a>
+                                <a href="{{ url_for('contact') }}" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Contact</a>
+                            </div>
+                        </div>
+                        <div class="hidden sm:ml-6 sm:flex sm:items-center">
+                            {% if session.get('logged_in') %}
+                                <a href="{{ url_for('dashboard') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-700 transition">Dashboard</a>
+                            {% else %}
+                                <a href="{{ url_for('login') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-700 transition">Log In</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            {% endif %}
+            
+            <main class="flex-grow">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="max-w-md mx-auto mt-4 px-4">
+                        {% for category, message in messages %}
+                            <div class="mb-4 bg-{{ 'red' if category == 'error' else 'green' }}-100 border border-{{ 'red' if category == 'error' else 'green' }}-400 text-{{ 'red' if category == 'error' else 'green' }}-700 px-4 py-3 rounded relative" role="alert">
+                                <span class="block sm:inline">{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                
+                {% block full_content %}{% endblock %}
+            </main>
+        </div>
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/header.js') }}"></script>
+</body>
+</html>

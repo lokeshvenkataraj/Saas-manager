@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+                <i class="fas fa-check-circle text-orange-600 mr-3"></i>
+                Subscription Approvals
+            </h1>
+            <p class="text-gray-600 mt-2">Review and manage subscription requests from your team</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Pending Requests</p>
+                        <p class="text-3xl font-bold text-yellow-600">{{ pending|length }}</p>
+                    </div>
+                    <i class="fas fa-hourglass-half text-yellow-500 text-3xl opacity-20"></i>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Approved</p>
+                        <p class="text-3xl font-bold text-green-600">{{ approved|length }}</p>
+                    </div>
+                    <i class="fas fa-check-circle text-green-500 text-3xl opacity-20"></i>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Rejected</p>
+                        <p class="text-3xl font-bold text-red-600">{{ rejected|length }}</p>
+                    </div>
+                    <i class="fas fa-times-circle text-red-500 text-3xl opacity-20"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Requests Section -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-orange-600 to-orange-700 px-6 py-4">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <i class="fas fa-inbox mr-3"></i>
+                    Pending Requests ({{ pending|length }})
+                </h2>
+            </div>
+
+            {% if pending|length > 0 %}
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50 border-b">
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Application</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Requester</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Price/Plan</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Justification</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Requested</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in pending %}
+                            <tr class="border-b hover:bg-gray-50 transition-colors" id="req-{{ req.id }}">
+                                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ req.app_name }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ req.user_email }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ req.price|float | currency(session.get('currency', 'USD')) }}/mo • {{ req.plan_name }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    <span class="truncate inline-block max-w-xs" title="{{ req.justification }}">{{ req.justification[:50] }}...</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">{{ req.created_at[:10] }}</td>
+                                <td class="px-6 py-4 text-sm">
+                                    <div class="flex space-x-2">
+                                        <button class="approve-btn bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs font-semibold transition" 
+                                                data-id="{{ req.id }}" data-app="{{ req.app_name }}" data-email="{{ req.user_email }}">
+                                            <i class="fas fa-check mr-1"></i> Approve
+                                        </button>
+                                        <button class="reject-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-semibold transition"
+                                                data-id="{{ req.id }}" data-app="{{ req.app_name }}" data-email="{{ req.user_email }}">
+                                            <i class="fas fa-times mr-1"></i> Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="px-6 py-12 text-center">
+                    <i class="fas fa-inbox text-gray-300 text-4xl mb-4"></i>
+                    <p class="text-gray-500">No pending requests</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Approved Requests Section -->
+        {% if approved|length > 0 %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <i class="fas fa-check-circle mr-3"></i>
+                    Approved ({{ approved|length }})
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-gray-50 border-b">
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Application</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Requester</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Price</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Approved By</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in approved %}
+                        <tr class="border-b hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ req.app_name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.user_email }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.price|float | currency(session.get('currency', 'USD')) }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.reviewed_by }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.reviewed_at[:10] }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.comment[:30] if req.get('comment') else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Rejected Requests Section -->
+        {% if rejected|length > 0 %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="bg-gradient-to-r from-red-600 to-red-700 px-6 py-4">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <i class="fas fa-times-circle mr-3"></i>
+                    Rejected ({{ rejected|length }})
+                </h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-gray-50 border-b">
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Application</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Requester</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Price</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Rejected By</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in rejected %}
+                        <tr class="border-b hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ req.app_name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.user_email }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.price|float | currency(session.get('currency', 'USD')) }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.reviewed_by }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.reviewed_at[:10] }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-600">{{ req.comment[:30] if req.get('comment') else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal for Approve/Reject with comment -->
+<div id="actionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div class="px-6 py-4 border-b" id="modalHeader">
+            <h3 class="text-lg font-bold" id="modalTitle"></h3>
+        </div>
+        <form id="actionForm" class="p-6 space-y-4">
+            <input type="hidden" id="actionType">
+            <input type="hidden" id="requestId">
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Optional Comment</label>
+                <textarea id="comment" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-600" 
+                         rows="3" placeholder="Add a comment about this decision..."></textarea>
+            </div>
+
+            <div class="flex space-x-3">
+                <button type="button" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-4 rounded-lg transition"
+                        onclick="closeModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-medium py-2 px-4 rounded-lg transition">
+                    Submit
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const modal = document.getElementById('actionModal');
+const actionForm = document.getElementById('actionForm');
+
+function openModal(type, id, appName) {
+    const title = type === 'approve' ? 'Approve Request' : 'Reject Request';
+    const color = type === 'approve' ? 'from-green-600 to-green-700' : 'from-red-600 to-red-700';
+    
+    document.getElementById('modalTitle').textContent = `${title}: ${appName}`;
+    document.getElementById('modalHeader').className = `px-6 py-4 border-b bg-gradient-to-r ${color} text-white rounded-t-lg`;
+    document.getElementById('actionType').value = type;
+    document.getElementById('requestId').value = id;
+    document.getElementById('comment').value = '';
+    modal.classList.remove('hidden');
+}
+
+function closeModal() {
+    modal.classList.add('hidden');
+}
+
+// Approve buttons
+document.querySelectorAll('.approve-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const id = this.dataset.id;
+        const app = this.dataset.app;
+        openModal('approve', id, app);
+    });
+});
+
+// Reject buttons
+document.querySelectorAll('.reject-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const id = this.dataset.id;
+        const app = this.dataset.app;
+        openModal('reject', id, app);
+    });
+});
+
+// Form submission
+actionForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const actionType = document.getElementById('actionType').value;
+    const requestId = document.getElementById('requestId').value;
+    const comment = document.getElementById('comment').value;
+    
+    const endpoint = `/admin/${actionType}/${requestId}`;
+    
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `comment=${encodeURIComponent(comment)}`
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            closeModal();
+            // Remove row from table
+            const row = document.getElementById(`req-${requestId}`);
+            if (row) {
+                row.style.opacity = '0.5';
+                setTimeout(() => {
+                    row.innerHTML = `<td colspan="6" class="px-6 py-4 text-center text-green-600 font-medium"><i class="fas fa-check-circle mr-2"></i>${data.message}</td>`;
+                }, 300);
+            }
+            // Show flash message
+            alert(`${actionType.toUpperCase()}: ${data.message}`);
+            // Reload after 2 seconds
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        alert('Error: ' + error);
+    }
+});
+
+// Close modal on background click
+modal.addEventListener('click', function(e) {
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+</script>
+{% endblock %}

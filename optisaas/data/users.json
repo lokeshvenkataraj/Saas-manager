@@ -1,0 +1,19 @@
+[
+    {
+        "email": "admin@optisaas.com",
+        "password": "scrypt:32768:8:1$kgX5vZQuR5RNvrvp$064c2d165ad1960114b6093b7f2d29686d9e872a86891a776c1880d4a0125323618b80fc96650690549bdd0f3c5c3a8d736a50f45e636ae533f73e648cdcd693",
+        "company_name": "OptiSaaS Admin"
+    },
+    {
+        "email": "llokeshvv@gmail.com",
+        "password": "scrypt:32768:8:1$bvLg6i9HQ2qwLBDw$f2414f229ea9bac00cbdfd00a5fa49891df134f2628b13be19330ad207cce5ae5d4e05634ac1145356fa4583d69d6b2140c4fad6c21023d9e41c88f57d54998c",
+        "company_name": "abc",
+        "two_factor_enabled": true,
+        "currency": "INR"
+    },
+    {
+        "email": "manoj18102006m@gmail.com",
+        "password": "scrypt:32768:8:1$nR1ER3xFkuoKLl5q$096fd85c9b5e99bd1f8b25b9560dc7bde0006e3712dfa128e3233a676cc61a6cf9882d1db88fc8ef3992c8912cc5017dc7ac171fdec3347ade554c81d4760b35",
+        "company_name": "xyz"
+    }
+]

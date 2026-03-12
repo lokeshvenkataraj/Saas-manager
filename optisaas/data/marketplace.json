@@ -1,0 +1,1 @@
+{"alternatives": [{"app": "Slack", "alternatives": ["Microsoft Teams", "Google Chat"], "cost_factor": 1}, {"app": "Figma", "alternatives": ["Adobe XD", "Sketch"], "cost_factor": 0.8}, {"app": "Asana", "alternatives": ["Monday.com", "Trello"], "cost_factor": 1.2}]}

@@ -1,0 +1,187 @@
+<!-- htmlhint inline-style-disabled: false -->
+{% extends 'base.html' %}
+
+{% block title %}Advanced Reports{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="display-4 mb-4">Advanced Reports</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="fas fa-file-alt"></i> Comprehensive cost analysis and ROI metrics
+            </div>
+        </div>
+    </div>
+
+    <!-- ROI Analysis Table -->
+    <h3 class="mb-3">Return on Investment (ROI) Analysis</h3>
+    <div class="card shadow-sm mb-5">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Application</th>
+                        <th>Monthly Cost</th>
+                        <th>Utilization Rate</th>
+                        <th>ROI Score</th>
+                        <th>Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in roi_analysis %}
+                    <tr>
+                        <td><strong>{{ item.app }}</strong></td>
+                        <td>${{ item.monthly_cost | round(2) }}</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {% if item.utilization >= 70 %}bg-success{% elif item.utilization >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                     style="--width: {{ (item.utilization if item.utilization < 100 else 100) }};">
+                                    {{ item.utilization | round(1) }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" style="--width: {{ (item.roi_score if item.roi_score < 100 else 100) }};"></div>
+                                    </div>
+                                </div>
+                                <strong class="ms-2">{{ item.roi_score | round(1) }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.recommendation == 'Keep' %}
+                                <span class="badge bg-success">✓ Keep</span>
+                            {% elif item.recommendation == 'Review' %}
+                                <span class="badge bg-warning">⚠ Review</span>
+                            {% else %}
+                                <span class="badge bg-danger">✗ Cancel</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Export Report Section -->
+    <div class="row">
+        <div class="col-md-12">
+            <h3 class="mb-3">Export & Share Reports</h3>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title"><i class="fas fa-file-pdf text-danger"></i> PDF Report</h5>
+                    <p class="card-text">Professional PDF format for presentations</p>
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title"><i class="fas fa-file-excel text-success"></i> Excel Report</h5>
+                    <p class="card-text">Full data export with all metrics</p>
+                    <button class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-download"></i> Download Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title"><i class="fas fa-share-alt text-primary"></i> Share</h5>
+                    <p class="card-text">Share with team members</p>
+                    <button class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-envelope"></i> Send Email
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Summary -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <h3 class="mb-3">Key Metrics</h3>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Apps</h6>
+                    <h2 class="text-primary">{{ subscriptions | length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">High ROI Apps</h6>
+                    <h2 class="text-success">{{ roi_analysis | selectattr('roi_score', 'ge', 70) | list | length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Review Needed</h6>
+                    <h2 class="text-warning">{{ roi_analysis | selectattr('roi_score', 'ge', 40) | selectattr('roi_score', 'lt', 70) | list | length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Cancellation Recommended</h6>
+                    <h2 class="text-danger">{{ roi_analysis | selectattr('roi_score', 'lt', 40) | list | length }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Filters -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h5 class="mb-0">Filter Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Time Period</label>
+                            <select class="form-select form-select-sm">
+                                <option selected>Last 30 Days</option>
+                                <option>Last Quarter</option>
+                                <option>Last Year</option>
+                                <option>Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Department</label>
+                            <select class="form-select form-select-sm">
+                                <option selected>All Departments</option>
+                                <option>Engineering</option>
+                                <option>Marketing</option>
+                                <option>Sales</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary w-100">Apply Filters</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

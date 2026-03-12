@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Team Management{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-4">Team Management</h1>
+            <p class="text-muted">Manage team members and permissions</p>
+        </div>
+        {% if current_user_role == 'admin' %}
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                <i class="fas fa-user-plus"></i> Add Team Member
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Team Members Card -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Team Members</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if team_members %}
+                        {% for member in team_members %}
+                        <tr>
+                            <td>
+                                <strong>{{ member.email }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if member.role == 'admin' %}danger{% elif member.role == 'manager' %}warning{% else %}info{% endif %}">
+                                    {{ member.role | title }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">Active</span>
+                            </td>
+                            <td>
+                                {% if member.created_at %}
+                                    {{ member.created_at | strftime('%b %d, %Y') }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if current_user_role == 'admin' and member.email != session.get('email') %}
+                                    <button class="btn btn-sm btn-warning" data-bs-toggle="modal" 
+                                            data-bs-target="#editRoleModal{{ loop.index }}">
+                                        <i class="fas fa-edit"></i> Edit Role
+                                    </button>
+                                    <form method="POST" style="display: inline;">
+                                        <input type="hidden" name="action" value="remove_member">
+                                        <input type="hidden" name="email" value="{{ member.email }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remove this member?')">
+                                            <i class="fas fa-trash"></i> Remove
+                                        </button>
+                                    </form>
+                
+                                    <!-- Edit Role Modal -->
+                                    <div class="modal fade" id="editRoleModal{{ loop.index }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Update Role - {{ member.email }}</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form method="POST">
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="action" value="update_role">
+                                                        <input type="hidden" name="email" value="{{ member.email }}">
+                                                        
+                                                        <div class="mb-3">
+                                                            <label class="form-label">New Role</label>
+                                                            <select class="form-select" name="role" required>
+                                                                <option value="user" {% if member.role == 'user' %}selected{% endif %}>User (View Only)</option>
+                                                                <option value="manager" {% if member.role == 'manager' %}selected{% endif %}>Manager (Can Approve)</option>
+                                                                <option value="admin" {% if member.role == 'admin' %}selected{% endif %}>Admin (Full Access)</option>
+                                                            </select>
+                                                            <small class="text-muted d-block mt-2">
+                                                                <strong>User:</strong> Can view subscriptions and requests approvals<br>
+                                                                <strong>Manager:</strong> Can approve requests within budget<br>
+                                                                <strong>Admin:</strong> Full system access
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-primary">Update Role</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No team members yet. Start by adding your first team member!
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Permissions Reference -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h5 class="mb-0">Permission Levels</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6 class="text-info"><i class="fas fa-user"></i> User</h6>
+                            <ul class="small">
+                                <li>✓ View subscriptions</li>
+                                <li>✓ Request new apps</li>
+                                <li>✗ Approve requests</li>
+                                <li>✗ Manage team</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-warning"><i class="fas fa-user-tie"></i> Manager</h6>
+                            <ul class="small">
+                                <li>✓ View subscriptions</li>
+                                <li>✓ Request new apps</li>
+                                <li>✓ Approve within budget</li>
+                                <li>✗ Manage team</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-danger"><i class="fas fa-crown"></i> Admin</h6>
+                            <ul class="small">
+                                <li>✓ Full system access</li>
+                                <li>✓ Manage all apps</li>
+                                <li>✓ Approve requests</li>
+                                <li>✓ Manage team</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Team Member Modal -->
+<div class="modal fade" id="addMemberModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Team Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="add_member">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" required>
+                        <small class="text-muted">Minimum 6 characters</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" name="role" required>
+                            <option value="user">User (View Only)</option>
+                            <option value="manager">Manager (Can Approve)</option>
+                            <option value="admin">Admin (Full Access)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

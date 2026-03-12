@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block head %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    .report-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px;
+        background: white;
+    }
+    
+    .report-header {
+        border-bottom: 3px solid #0066cc;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .report-header h1 {
+        font-size: 28px;
+        color: #0066cc;
+        margin-bottom: 10px;
+    }
+    
+    .report-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+        font-size: 13px;
+        color: #666;
+    }
+    
+    .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .summary-card {
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 20px;
+        text-align: center;
+        background: #f9f9f9;
+    }
+    
+    .summary-card .label {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    
+    .summary-card .value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #0066cc;
+    }
+    
+    .section {
+        margin-bottom: 30px;
+    }
+    
+    .section-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: #0066cc;
+        border-bottom: 2px solid #0066cc;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    
+    table th {
+        background: #0066cc;
+        color: white;
+        padding: 12px;
+        text-align: left;
+        font-weight: bold;
+        font-size: 13px;
+    }
+    
+    table td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        font-size: 13px;
+    }
+    
+    table tr:nth-child(even) {
+        background: #f9f9f9;
+    }
+    
+    .dept-breakdown {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .dept-item {
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 15px;
+        background: #f9f9f9;
+    }
+    
+    .dept-item .name {
+        font-weight: bold;
+        color: #0066cc;
+        font-size: 14px;
+    }
+    
+    .dept-item .stat {
+        font-size: 13px;
+        color: #666;
+        margin-top: 5px;
+    }
+    
+    .footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #ddd;
+        color: #666;
+        font-size: 12px;
+        text-align: center;
+    }
+    
+    .print-button {
+        background: #0066cc;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 30px;
+        display: inline-block;
+    }
+    
+    .print-button:hover {
+        background: #0052a3;
+    }
+    
+    @media print {
+        .print-button {
+            display: none;
+        }
+        body {
+            padding: 0;
+        }
+        .report-container {
+            max-width: 100%;
+            padding: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <button class="print-button" onclick="window.print()">
+        <i class="fas fa-print"></i> Print / Save as PDF
+    </button>
+    
+    <div class="report-header">
+        <h1>SaaS Subscriptions Report</h1>
+        <div class="report-meta">
+            <div><strong>Generated:</strong> {{ current_date }}</div>
+            <div><strong>User:</strong> {{ company_name }}</div>
+            <div><strong>Email:</strong> {{ user_email }}</div>
+        </div>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card">
+            <div class="label">Total Monthly Spend</div>
+            <div class="value">{{ currency_symbol }}{{ total_spend|round(2) }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Active Licenses</div>
+            <div class="value">{{ active_licenses }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Inactive Licenses</div>
+            <div class="value">{{ inactive_licenses }}</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Total Tools</div>
+            <div class="value">{{ total_tools }}</div>
+        </div>
+    </div>
+    
+    <!-- Subscriptions Table -->
+    <div class="section">
+        <div class="section-title">Subscription Details</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Application</th>
+                    <th>Plan</th>
+                    <th>Department</th>
+                    <th>Billing</th>
+                    <th style="text-align: right;">Price</th>
+                    <th style="text-align: center;">Total / Active</th>
+                    <th style="text-align: center;">Unused</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td><strong>{{ sub.app_name }}</strong></td>
+                    <td>{{ sub.plan_name }}</td>
+                    <td>{{ sub.department }}</td>
+                    <td>{{ sub.billing_cycle }}</td>
+                    <td style="text-align: right;">{{ currency_symbol }}{{ sub.price|round(2) }}</td>
+                    <td style="text-align: center;">{{ sub.total_licenses }} / {{ sub.active_users }}</td>
+                    <td style="text-align: center;">
+                        {% if sub.unused_licenses > 0 %}
+                            <strong style="color: #d32f2f;">{{ sub.unused_licenses }}</strong>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Department Breakdown -->
+    <div class="section">
+        <div class="section-title">Department Breakdown</div>
+        <div class="dept-breakdown">
+            {% for dept, info in department_costs.items() %}
+            <div class="dept-item">
+                <div class="name">{{ dept }}</div>
+                <div class="stat">Tools: {{ info.tools }}</div>
+                <div class="stat">Total Licenses: {{ info.licenses }}</div>
+                <div class="stat">Monthly Cost: {{ currency_symbol }}{{ info.cost|round(2) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Key Metrics -->
+    <div class="section">
+        <div class="section-title">Key Metrics</div>
+        <table>
+            <tr>
+                <td><strong>Annual SaaS Spend:</strong></td>
+                <td style="text-align: right;">{{ currency_symbol }}{{ annual_spend|round(2) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Avg Cost Per Active User:</strong></td>
+                <td style="text-align: right;">{{ currency_symbol }}{{ avg_cost_per_user|round(2) }}</td>
+            </tr>
+            <tr>
+                <td><strong>License Utilization Rate:</strong></td>
+                <td style="text-align: right;">{{ utilization_rate|round(1) }}%</td>
+            </tr>
+            <tr>
+                <td><strong>Total Potential Savings (Unused Licenses):</strong></td>
+                <td style="text-align: right;">{{ currency_symbol }}{{ potential_savings|round(2) }} / month</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="footer">
+        <p>This report was generated by OptiSaaS - SaaS Cost Management System</p>
+        <p>For questions or clarifications, please contact {{ session.get('email') }}</p>
+    </div>
+</div>
+{% endblock %}

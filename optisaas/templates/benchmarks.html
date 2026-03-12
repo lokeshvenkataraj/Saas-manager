@@ -1,0 +1,139 @@
+<!-- htmlhint inline-style-disabled: false -->
+{% extends 'base.html' %}
+
+{% block title %}Benchmarking & Analytics{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="display-4 mb-4">Benchmarking & Industry Comparison</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="fas fa-chart-line"></i> Compare your spending and tool usage against industry benchmarks
+            </div>
+        </div>
+    </div>
+
+    <!-- Your Metrics -->
+    <h3 class="mb-3">Your Metrics</h3>
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Total Monthly Spend</h6>
+                    <h2 class="text-primary">${{ user_metrics.total_spend | round(2) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Tools in Use</h6>
+                    <h2 class="text-primary">{{ user_metrics.tools }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Spend per License</h6>
+                    <h2 class="text-primary">${{ user_metrics.avg_spend_per_employee | round(2) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Annual Projection</h6>
+                    <h2 class="text-warning">${{ (user_metrics.total_spend * 12) | round(2) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Industry Comparisons -->
+    <h3 class="mb-3">Industry Benchmarks Comparison</h3>
+    <div class="row">
+        {% for comp in comparison %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ comp.industry }}</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Spend Comparison -->
+                    <h6 class="mb-2">Spend per License</h6>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Industry Average: ${{ comp.avg_spend | round(2) }}</span>
+                            <span class="badge bg-info">Benchmark</span>
+                        </div>
+                        <div class="progress mb-3">
+                            <div class="progress-bar bg-info" style="width: 100%"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Your Spend: ${{ comp.user_spend | round(2) }}</span>
+                            <span class="badge {% if comp.difference < 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if comp.difference < 0 %}Below Average{% else %}Above Average{% endif %}
+                            </span>
+                        </div>
+                        <div class="progress">
+                            {% set percentage = (comp.user_spend / comp.avg_spend * 100) if comp.avg_spend > 0 else 0 %}
+                            <div class="progress-bar {% if percentage <= 100 %}bg-success{% else %}bg-danger{% endif %}" 
+                                 style="--width: {{ (percentage if percentage < 120 else 120) }};">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {% if comp.difference < 0 %}
+                                ✓ You're <strong>${{ (comp.difference * -1) | round(2) }}</strong> below industry average
+                            {% else %}
+                                ⚠ You're <strong>${{ comp.difference | round(2) }}</strong> above industry average
+                            {% endif %}
+                        </small>
+                    </div>
+
+                    <!-- Tools Comparison -->
+                    <h6 class="mb-2">Number of Tools</h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded">
+                                <p class="mb-0 text-muted small">Industry Avg</p>
+                                <h5 class="mb-0">{{ comp.avg_tools }}</h5>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded">
+                                <p class="mb-0 text-muted small">Your Tools</p>
+                                <h5 class="mb-0">{{ comp.user_tools }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recommendations -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h5 class="mb-0">💡 Recommendations Based on Benchmarks</h5>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Monitor your spend:</strong> Compare regularly against your industry benchmarks to identify trends</li>
+                        <li><strong>Consolidate tools:</strong> Look for opportunities to consolidate similar tools in use</li>
+                        <li><strong>Review usage:</strong> Focus on tools with low utilization relative to cost</li>
+                        <li><strong>Negotiate better rates:</strong> Use industry benchmarks when negotiating with vendors</li>
+                        <li><strong>Budget planning:</strong> Use average spend per employee to forecast annual budgets</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
